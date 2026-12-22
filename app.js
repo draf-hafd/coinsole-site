@@ -1291,12 +1291,24 @@
       cell.addEventListener('click', () => switchSpecimenScreen(cell.dataset.bentoNav));
     });
 
-    const cmdPrompt = document.getElementById('cmd-prompt-btn');
-    if (cmdPrompt) {
-      cmdPrompt.addEventListener('click', () => {
-        switchSpecimenScreen('capture');
-        const firstInput = document.querySelector('#mini-buffer-rows input[data-buf-input]');
-        if (firstInput) firstInput.focus();
+    const cmdForm = document.getElementById('cmd-prompt-form');
+    const cmdLiveInput = document.getElementById('cmd-live-input');
+    if (cmdForm && cmdLiveInput) {
+      cmdForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = cmdLiveInput.value.trim();
+        if (!raw) {
+          switchSpecimenScreen('capture');
+          const firstInput = document.querySelector('#mini-buffer-rows input[data-buf-input]');
+          if (firstInput) firstInput.focus();
+          return;
+        }
+        const res = quickCommitTransaction(raw);
+        if (res.ok) {
+          cmdLiveInput.value = '';
+        } else {
+          showDeviceToast(res.message);
+        }
       });
     }
 
@@ -2944,6 +2956,196 @@
      Boot
      ======================================================================== */
 
+  function quickCommitTransaction(raw) {
+    const parsed = parseEntryLine({ id: Date.now(), raw, categoryOverride: null }, '12/06', 'cash');
+    if (!parsed || (parsed.kind !== 'expense' && parsed.kind !== 'income' && parsed.kind !== 'transfer') || !parsed.amount) {
+      return { ok: false, message: 'Format: kopi 18 gopay  or  + bonus 500k bca' };
+    }
+
+    const cat =
+      parsed.category ||
+      getCategoryMeta(parsed.kind === 'income' ? 'Other' : 'Meal');
+    const accLabel = parsed.account ? parsed.account.label : 'Cash';
+
+    if (parsed.kind === 'income') {
+      homeState.incomeTotal += parsed.amount;
+      homeState.recent.unshift({
+        title: parsed.title,
+        date: '12/06',
+        category: cat.name,
+        account: accLabel,
+        color: cat.color,
+        amount: parsed.amount,
+        kind: 'income',
+      });
+    } else if (parsed.kind === 'expense') {
+      homeState.expenseTotal += parsed.amount;
+      homeState.recent.unshift({
+        title: parsed.title,
+        date: '12/06',
+        category: cat.name,
+        account: accLabel,
+        color: cat.color,
+        amount: -parsed.amount,
+        kind: 'expense',
+      });
+    } else if (parsed.kind === 'transfer') {
+      if (parsed.adminFee) homeState.expenseTotal += parsed.adminFee;
+      homeState.recent.unshift({
+        title: `${parsed.fromAcc?.label || 'From'} → ${parsed.toAcc?.label || 'To'}`,
+        date: '12/06',
+        category: 'Transfer',
+        account: parsed.adminFee ? `+adm ${fmtDots(parsed.adminFee)}` : 'Internal',
+        color: '#FFD65A',
+        amount: parsed.amount,
+        kind: 'transfer',
+      });
+    }
+
+    if (currentSpecimenScreen !== 'home') switchSpecimenScreen('home');
+    renderHomeSpecimen();
+
+    const poolBase = Math.max(homeState.salaryAmount, homeState.incomeTotal);
+    const remaining = Math.max(0, poolBase - homeState.savingsTarget - homeState.expenseTotal);
+    const daily = Math.round(remaining / homeState.daysLeft);
+
+    const allowEl = document.getElementById('home-allowance-val');
+    if (allowEl && !homeState.privacyHidden) {
+      runGlyphDecode(allowEl, 460);
+    }
+    const barEl = document.getElementById('home-allowance-bar');
+    if (barEl) animateBayerBar(barEl, 420);
+
+    const sign = parsed.kind === 'income' ? '+' : parsed.kind === 'transfer' ? '→ ' : '-';
+    const msg = `✓ ${parsed.title} ${sign}${fmtDots(parsed.amount)} · limit ${fmtRp(daily)}/day`;
+    showDeviceToast(msg);
+    return { ok: true, message: msg, daily, parsed };
+  }
+
+  function initQuickCommandPalette() {
+    const overlay = document.getElementById('quick-cmd-overlay');
+    const trigger = document.getElementById('cmd-palette-trigger');
+    const closeBtn = document.getElementById('quick-cmd-close');
+    const form = document.getElementById('quick-cmd-form');
+    const input = document.getElementById('quick-cmd-input');
+    const statusEl = document.getElementById('quick-cmd-status');
+    if (!overlay || !form || !input) return;
+
+    const NAV_MAP = {
+      home: '#top',
+      top: '#top',
+      flow: '#workflow',
+      workflow: '#workflow',
+      capture: '#capture',
+      allowance: '#allowance',
+      patterns: '#patterns',
+      heatmap: '#patterns',
+      offline: '#architecture',
+      lock: '#architecture',
+      pin: '#architecture',
+      faq: '#faq',
+    };
+
+    const open = () => {
+      overlay.hidden = false;
+      input.value = '';
+      if (statusEl) statusEl.textContent = 'Type any spend/income to update Today’s allowance live, or jump to a section.';
+      requestAnimationFrame(() => input.focus());
+    };
+
+    const close = () => {
+      overlay.hidden = true;
+    };
+
+    const runCommand = (raw) => {
+      const val = raw.trim();
+      if (!val) return;
+      const low = val.toLowerCase();
+
+      if (low === 'en' || low === 'id') {
+        applyLanguage(low);
+        close();
+        return;
+      }
+
+      if (NAV_MAP[low]) {
+        close();
+        const target = document.querySelector(NAV_MAP[low]);
+        if (target) target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        return;
+      }
+
+      const res = quickCommitTransaction(val);
+      if (statusEl) {
+        statusEl.textContent = res.message;
+        statusEl.style.color = res.ok ? '#2EA043' : '#F06464';
+      }
+      if (res.ok) {
+        input.value = '';
+        setTimeout(() => {
+          if (statusEl) statusEl.style.color = '';
+          close();
+        }, 900);
+      }
+    };
+
+    if (trigger) trigger.addEventListener('click', open);
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) close();
+    });
+
+    input.addEventListener('input', () => {
+      if (!statusEl) return;
+      statusEl.style.color = '';
+      const raw = input.value.trim();
+      const low = raw.toLowerCase();
+      if (!raw) {
+        statusEl.textContent = 'Type any spend/income to update Today’s allowance live, or jump to a section.';
+        return;
+      }
+      if (NAV_MAP[low]) {
+        statusEl.textContent = `↵ Jump to ${NAV_MAP[low]}`;
+        return;
+      }
+      if (low === 'en' || low === 'id') {
+        statusEl.textContent = `↵ Switch language to ${low.toUpperCase()}`;
+        return;
+      }
+      const p = parseEntryLine({ id: 0, raw, categoryOverride: null }, '12/06', 'cash');
+      if (p && p.amount) {
+        const sign = p.kind === 'income' ? '+' : '-';
+        const impact = Math.round(p.amount / homeState.daysLeft);
+        statusEl.textContent = `↵ ${p.kind.toUpperCase()} ${sign}${fmtRp(p.amount)} · ${p.account?.label || 'Cash'} · shifts limit ${sign}${fmtRp(impact)}/day`;
+      } else {
+        statusEl.textContent = 'Keep typing… e.g. kopi 18 gopay, + bonus 500k bca, or capture / lock';
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runCommand(input.value);
+    });
+
+    overlay.querySelectorAll('[data-qcmd]').forEach((btn) => {
+      btn.addEventListener('click', () => runCommand(btn.dataset.qcmd));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !overlay.hidden) {
+        e.preventDefault();
+        close();
+        return;
+      }
+      if (e.key === '/' && overlay.hidden) {
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
+        e.preventDefault();
+        open();
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     renderHomeSpecimen();
     renderCaptureSurfaces();
@@ -2955,6 +3157,7 @@
     initBreakdownToggle();
     initPinSpecimen();
     initLanguageSwitcher();
+    initQuickCommandPalette();
     observeBayerBars();
     initScrollMotion();
   });

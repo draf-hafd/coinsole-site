@@ -4274,3 +4274,162 @@ html.has-motion [data-reveal-section="architecture"] .pin-key:nth-child(12) { tr
     transition-delay: 0ms !important;
   }
 }
+
+/* ==========================================================================
+   Live Hero Command Input & Global "/" Quick Command Bar
+   ========================================================================== */
+
+.cmd-key-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-rule);
+  border-radius: var(--radius-card);
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition: border-color 120ms linear, color 120ms linear, background-color 120ms linear;
+}
+
+.cmd-key-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.cmd-prompt-form {
+  cursor: text;
+}
+
+.cmd-prompt-form:focus-within {
+  border-color: var(--gold);
+}
+
+.cmd-prompt-form:focus-within .block-cursor {
+  display: none;
+}
+
+.cmd-live-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--ink-primary);
+  font-size: 12px;
+  caret-color: var(--gold);
+}
+
+.cmd-live-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.cmd-prompt-form .cmd-return-key {
+  border: 0;
+  cursor: pointer;
+}
+
+/* Global "/" Quick Command Overlay */
+.quick-cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(9, 9, 10, 0.78);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14vh 16px 24px;
+}
+
+.quick-cmd-backdrop[hidden] {
+  display: none;
+}
+
+.quick-cmd-modal {
+  width: 100%;
+  max-width: 620px;
+  background: var(--bg-canvas);
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  animation: screen-switch-in 140ms var(--ease-out);
+}
+
+.quick-cmd-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.quick-cmd-ps1 {
+  color: var(--gold);
+  font-size: 16px;
+  font-weight: 700;
+  user-select: none;
+}
+
+.quick-cmd-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  color: var(--ink-primary);
+  font-size: 15px;
+  caret-color: var(--gold);
+}
+
+.quick-cmd-input::placeholder {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.quick-cmd-esc {
+  border: 1px solid var(--border-rule);
+  background: var(--bg-surface);
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 7px;
+  border-radius: var(--radius-pixel);
+}
+
+.quick-cmd-esc:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.quick-cmd-status {
+  padding: 10px 18px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  background: var(--bg-tray);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.quick-cmd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 18px;
+  background: var(--bg-canvas);
+}
+
+.qcmd-chip {
+  border: 1px solid var(--border-rule);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: var(--radius-pixel);
+  transition: border-color 110ms linear, color 110ms linear;
+}
+
+.qcmd-chip:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}

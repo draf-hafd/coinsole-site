@@ -85,6 +85,7 @@
 
       <div class="header-actions">
         <span class="scroll-pct-readout" id="scroll-pct-readout" aria-hidden="true">00%</span>
+        <button type="button" class="cmd-key-btn" id="cmd-palette-trigger" aria-label="Open quick command bar" title="Quick command (/)">/</button>
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
@@ -494,16 +495,23 @@
                 </div>
               </div>
 
-              <!-- SINGLE-BAR BOTTOM CHROME -->
+              <!-- SINGLE-BAR BOTTOM CHROME (LIVE COMMAND INPUT) -->
               <div class="app-command-bar" id="app-command-bar">
-                <button type="button" class="cmd-prompt-btn" id="cmd-prompt-btn" aria-label="Open new entries terminal">
+                <form class="cmd-prompt-btn cmd-prompt-form" id="cmd-prompt-form" autocomplete="off">
                   <span class="prompt-dollar">$</span>
                   <span class="block-cursor" aria-hidden="true"></span>
-                  <span class="cmd-placeholder">add transaction...</span>
-                  <span class="cmd-return-key" aria-hidden="true">
-                    <svg class="px-icon" width="14" height="14"><use href="#px-return"/></svg>
-                  </span>
-                </button>
+                  <input
+                    type="text"
+                    class="cmd-live-input"
+                    id="cmd-live-input"
+                    placeholder="kopi 18 gopay..."
+                    spellcheck="false"
+                    aria-label="Type a transaction or press return to open terminal"
+                  >
+                  <button type="submit" class="cmd-return-key" id="cmd-return-btn" aria-label="Log transaction or open terminal">
+                    <svg class="px-icon" width="14" height="14" aria-hidden="true"><use href="#px-return"/></svg>
+                  </button>
+                </form>
                 <button type="button" class="cmd-bento-btn" id="cmd-bento-btn" aria-label="Toggle 2x2 command grid" aria-expanded="false">
                   <span class="bento-minimap" id="bento-minimap-icon" aria-hidden="true">
                     <i class="bm-sq is-active" data-bm="0"></i>
@@ -1257,6 +1265,32 @@
       </div>
     </div>
   </footer>
+
+  <!-- GLOBAL "/" QUICK COMMAND BAR (hidden until "/" key or header button) -->
+  <div class="quick-cmd-backdrop" id="quick-cmd-overlay" hidden>
+    <div class="quick-cmd-modal edge-brackets" role="dialog" aria-modal="true" aria-label="Coinsole quick command">
+      <form class="quick-cmd-form" id="quick-cmd-form" autocomplete="off">
+        <span class="quick-cmd-ps1" aria-hidden="true">~$</span>
+        <input
+          type="text"
+          class="quick-cmd-input"
+          id="quick-cmd-input"
+          placeholder="kopi 18 gopay  ·  or: flow, capture, allowance, lock, id"
+          spellcheck="false"
+          aria-label="Quick transaction or navigation command"
+        >
+        <button type="button" class="quick-cmd-esc" id="quick-cmd-close">ESC</button>
+      </form>
+      <div class="quick-cmd-status" id="quick-cmd-status">Type any spend/income to update Today’s allowance live, or jump to a section.</div>
+      <div class="quick-cmd-chips">
+        <button type="button" class="qcmd-chip" data-qcmd="kopi 18 gopay">kopi 18 gopay</button>
+        <button type="button" class="qcmd-chip" data-qcmd="+ bonus 500k bca">+ bonus 500k bca</button>
+        <button type="button" class="qcmd-chip" data-qcmd="capture">→ capture</button>
+        <button type="button" class="qcmd-chip" data-qcmd="lock">→ pin lock</button>
+        <button type="button" class="qcmd-chip" data-qcmd="id">lang: id</button>
+      </div>
+    </div>
+  </div>
 
   <script src="./app.js" defer></script>
 </body>
