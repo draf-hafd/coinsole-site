@@ -1,52 +1,1263 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coinsole — offline-first personal finance app</title>
-<meta name="description" content="Coinsole is an offline-first personal finance app: track income and expenses, set budgets, and see how much you can spend per day in your salary period.">
-<link rel="stylesheet" href="/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0E0E0F">
+  <title>Coinsole — Offline-first terminal ledger for personal finance</title>
+  <meta name="description" content="Coinsole records daily transactions across bank accounts, e-wallets, and cash with a terminal line editor or tap form, and calculates your safe daily spending allowance after savings. Fully offline on Android and iOS.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<main>
-<h1>~$ Coinsole</h1>
-<p class="muted">Offline-first personal finance app for Android and iOS.</p>
+  <a class="skip-link" href="#main-content" data-i18n="skip">Skip to main content</a>
 
-<div class="card">
-<p><strong>Coinsole</strong> records your daily transactions across bank accounts, e-wallets, and cash, and works out how much you can still spend <strong>per day</strong> in the current salary period, after the savings you set aside.</p>
-</div>
+  <!-- Sprite definitions for pixelarticons (24x24 crisp pixel grid) -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <defs>
+      <symbol id="px-brand" viewBox="0 0 63 33" shape-rendering="crispEdges">
+        <path transform="matrix(1 0 0 1 0 12)" d="M3 0L9 0L9 3L3 3L3 0ZM0 3L3 3L3 6L0 6L0 3ZM9 3L12 3L12 6L9 6L9 3ZM18 3L21 3L21 6L18 6L18 3ZM12 6L18 6L18 9L12 9L12 6Z" fill="#F0ECE4"/>
+        <path transform="matrix(1 0 0 1 27 0)" d="M9 0L12 0L12 3L9 3L9 0ZM3 3L18 3L18 6L3 6L3 3ZM0 6L3 6L3 9L0 9L0 6ZM18 6L21 6L21 9L18 9L18 6ZM0 9L3 9L3 12L0 12L0 9ZM0 12L3 12L3 15L0 15L0 12ZM3 15L18 15L18 18L3 18L3 15ZM18 18L21 18L21 21L18 21L18 18ZM18 21L21 21L21 24L18 24L18 21ZM0 24L3 24L3 27L0 27L0 24ZM18 24L21 24L21 27L18 27L18 24ZM3 27L18 27L18 30L3 30L3 27ZM24 27L36 27L36 30L24 30L24 27ZM9 30L12 30L12 33L9 33L9 30Z" fill="#FFD65A"/>
+      </symbol>
+      <symbol id="px-eye" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M8 6h8v2H8V6zm-4 4V8h4v2H4zm-2 2v-2h2v2H2zm0 2v-2H0v2h2zm2 2H2v-2h2v2zm4 2H4v-2h4v2zm8 0v2H8v-2h8zm4-2v2h-4v-2h4zm2-2v2h-2v-2h2zm0-2h2v2h-2v-2zm-2-2h2v2h-2v-2zm0 0V8h-4v2h4zm-10 1h4v4h-4v-4z"/>
+      </symbol>
+      <symbol id="px-eye-closed" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M2 10h2v2H2v-2zm2 2h2v2H4v-2zm2 2h12v2H6v-2zm12-2h2v2h-2v-2zm2-2h2v2h-2v-2zM7 16h2v3H7v-3zm4 0h2v4h-2v-4zm4 0h2v3h-2v-3z"/>
+      </symbol>
+      <symbol id="px-chevron-down" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M7 8H5v2h2v2h2v2h2v2h2v-2h2v-2h2v-2h2V8h-2v2h-2v2h-2v2h-2v-2H9v-2H7V8z"/>
+      </symbol>
+      <symbol id="px-chevron-up" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M7 16H5v-2h2v-2h2v-2h2V8h2v2h2v2h2v2h2v2h-2v-2h-2v-2h-2v-2h-2v2H9v2H7v2z"/>
+      </symbol>
+      <symbol id="px-chevron-right" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M8 5v2h2v2h2v2h2v2h-2v2h-2v2H8v2h2v-2h2v-2h2v-2h2v-2h-2V9h-2V7h-2V5H8z"/>
+      </symbol>
+      <symbol id="px-chevron-left" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M16 5v2h-2v2h-2v2h-2v2h2v2h2v2h2v2h-2v-2h-2v-2h-2v-2H8v-2h2V9h2V7h2V5h2z"/>
+      </symbol>
+      <symbol id="px-return" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M18 4h2v10H8v2h2v2h2v2h-2v-2H8v-2H6v-2H4v-2h2v-2h2V8h2V6h2v2h-2v2H8v2h10V4z"/>
+      </symbol>
+      <symbol id="px-close" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M5 5h2v2H5V5zm4 4H7V7h2v2zm2 2H9V9h2v2zm2 0h-2v2H9v2H7v2H5v2h2v-2h2v-2h2v-2h2v2h2v2h2v2h2v-2h-2v-2h-2v-2h-2v-2zm2-2v2h-2V9h2zm2-2v2h-2V7h2zm0 0V5h2v2h-2z"/>
+      </symbol>
+      <symbol id="px-check" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M18 6h2v2h-2V6zm-2 4V8h2v2h-2zm-2 2v-2h2v2h-2zm-2 2h2v-2h-2v2zm-2 2h2v-2h-2v2zm-2 0v2h2v-2H8zm-2-2h2v2H6v-2zm0 0H4v-2h2v2z"/>
+      </symbol>
+      <symbol id="px-alert" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M11 3h2v2h2v4h2v4h2v4h2v2H3v-2h2v-4h2V9h2V5h2V3zm0 4v2H9v4H7v4h10v-4h-2V9h-2V7h-2zm0 2h2v4h-2V9zm0 6h2v2h-2v-2z"/>
+      </symbol>
+      <symbol id="px-lock" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M8 2h8v2h2v4h2v14H4V8h2V4h2V2zm8 6V4H8v4h8zm2 2H6v10h12V10zm-7 3h2v4h-2v-4z"/>
+      </symbol>
+      <symbol id="px-backspace" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M8 5h14v14H8v-2H6v-2H4v-2H2v-2h2V9h2V7h2V5zm2 2H8v2H6v2H4v2h2v2h2v2h12V7H10zm2 2h2v2h2V9h2v2h-2v2h2v2h-2v-2h-2v2h-2v-2h2v-2h-2V9z"/>
+      </symbol>
+      <symbol id="px-search" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M6 2h8v2H6V2zM4 6V4h2v2H4zm0 8H2V6h2v8zm2 2H4v-2h2v2zm8 0v2H6v-2h8zm2-2h-2v2h2v2h2v2h2v2h2v-2h-2v-2h-2v-2h-2v-2zm0-8h2v8h-2V6zm0 0V4h-2v2h2z"/>
+      </symbol>
+      <symbol id="px-cloud-done" viewBox="0 0 24 24" shape-rendering="crispEdges">
+        <path fill="currentColor" d="M8 4h8v2h2v2h4v8h-2v2H4v-2H2v-6h2V8h2V6h2V4zm8 4V6H8v2H6v2H4v6h16v-6h-4V8zm-2 2h2v2h-2v2h-2v2h-2v-2H8v-2h2v2h2v-2h2v-2z"/>
+      </symbol>
+    </defs>
+  </svg>
 
-<h2>What it does</h2>
-<ul>
-<li>Record income, expenses, transfers, and balance adjustments across multiple accounts.</li>
-<li>Set budgets per category for each salary period, and a savings target.</li>
-<li>See spending broken down by category and by account, and charted over time.</li>
-<li>Lock the app with a PIN.</li>
-</ul>
+  <!-- Sticky Open Terminal Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link" aria-label="Coinsole home">
+        <svg class="brand-mark-sm" width="38" height="20" aria-hidden="true"><use href="#px-brand"/></svg>
+        <span class="brand-wordmark">coinsole</span>
+        <span class="header-cwd" id="header-cwd" aria-hidden="true">~/home</span>
+      </a>
 
-<h2>Your data stays on your device</h2>
-<p>All data is stored in a database on your phone and the app works fully offline, with no sign-up and no server. Signing in with Google is optional and is used only for backing up and restoring your data to a spreadsheet in your own Google Drive.</p>
-<p>Read the full <a href="/privacy">Privacy Policy</a>.</p>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#workflow" data-nav-section="workflow" data-i18n="nav.workflow">Flow</a>
+        <a href="#capture" data-nav-section="capture" data-i18n="nav.capture">Capture</a>
+        <a href="#allowance" data-nav-section="allowance" data-i18n="nav.allowance">Allowance</a>
+        <a href="#patterns" data-nav-section="patterns" data-i18n="nav.patterns">Patterns</a>
+        <a href="#architecture" data-nav-section="architecture" data-i18n="nav.offline">Offline</a>
+        <a href="./privacy.html" data-i18n="nav.privacy">Privacy</a>
+      </nav>
 
-<hr>
+      <div class="header-actions">
+        <span class="scroll-pct-readout" id="scroll-pct-readout" aria-hidden="true">00%</span>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">ID</button>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-progress-track" aria-hidden="true">
+      <div class="scroll-progress-bar" id="scroll-progress-bar"></div>
+    </div>
+  </header>
 
-<h1>~$ Coinsole <span class="muted">(Bahasa Indonesia)</span></h1>
-<p class="muted">Aplikasi keuangan pribadi yang berjalan offline untuk Android dan iOS.</p>
-<div class="card">
-<p><strong>Coinsole</strong> mencatat transaksi harianmu di rekening bank, e-wallet, dan uang tunai, lalu menghitung berapa yang masih boleh kamu belanjakan <strong>per hari</strong> dalam periode gaji berjalan, setelah dikurangi tabungan.</p>
-</div>
-<ul>
-<li>Catat pemasukan, pengeluaran, transfer, dan penyesuaian saldo di banyak rekening.</li>
-<li>Atur budget per kategori untuk tiap periode gaji, beserta target tabungan.</li>
-<li>Lihat rincian pengeluaran per kategori dan per rekening, serta grafiknya.</li>
-<li>Kunci aplikasi dengan PIN.</li>
-</ul>
-<p>Semua data tersimpan di HP-mu dan aplikasi berjalan penuh tanpa internet. Login Google bersifat opsional dan hanya dipakai untuk backup dan restore ke spreadsheet di Google Drive milikmu sendiri.</p>
-<p>Baca <a href="/privacy">Kebijakan Privasi</a> selengkapnya.</p>
+  <main id="main-content">
+    <!-- ===================================================================
+         HERO STAGE: BAYER HARDWARE MANIFEST (Asymmetric Terminal Poster)
+         =================================================================== -->
+    <section id="top" class="hero-manifest">
+      <div class="container hero-manifest-grid">
+        <!-- LEFT: Asymmetric Oversized Poster Copy -->
+        <div class="manifest-copy" id="manifest-copy">
+          <h1 class="manifest-title" id="hero-decode-title" data-i18n="hero.title">
+            Type your spend.<br>See today’s limit.
+          </h1>
 
-<footer class="muted">
-<p>© Coinsole · <a href="/privacy">Privacy Policy / Kebijakan Privasi</a> · Contact: <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a></p>
-</footer>
-</main>
+          <div class="manifest-gold-bar" aria-hidden="true"></div>
+
+          <p class="manifest-lead" data-i18n="hero.lead">
+            Offline-first personal finance for Android and iOS. Record daily transactions across banks, e-wallets, and cash in one terminal buffer—and know exactly how much you can still spend per day after savings.
+          </p>
+
+          <div class="hero-cta-row manifest-cta-row">
+            <a href="#capture" class="btn btn-primary">
+              <span data-i18n="hero.ctaPrimary">Try live terminal</span>
+              <svg class="px-icon" width="16" height="16" aria-hidden="true"><use href="#px-return"/></svg>
+            </a>
+            <a href="#workflow" class="btn btn-secondary" data-i18n="hero.ctaSecondary">Walk the 3-step flow</a>
+          </div>
+
+          <div class="manifest-telemetry" role="list">
+            <div class="tel-cell" role="listitem">
+              <span class="tel-k">STORAGE</span>
+              <span class="tel-v" data-i18n="hero.t1">LOCAL SQLITE</span>
+            </div>
+            <div class="tel-cell" role="listitem">
+              <span class="tel-k">ACCOUNT</span>
+              <span class="tel-v" data-i18n="hero.t2">ZERO SIGN-UP</span>
+            </div>
+            <div class="tel-cell" role="listitem">
+              <span class="tel-k">BACKUP</span>
+              <span class="tel-v" data-i18n="hero.t3">DRIVE.FILE</span>
+            </div>
+            <div class="tel-cell" role="listitem">
+              <span class="tel-k">ENTRY</span>
+              <span class="tel-v" data-i18n="hero.t4">TERM // FORM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Hardware Specimen Bay (Front Home + Peeking Rear Capture Plate) -->
+        <div class="manifest-bay" id="manifest-bay">
+          <div class="bay-frame-meta">
+            <span class="specimen-label" data-i18n="specimen.label">LIVE SPECIMEN · SAMPLE DATA</span>
+            <div class="specimen-tabs" role="tablist" aria-label="App screen preview">
+              <button type="button" class="tab-chip is-active" role="tab" aria-selected="true" data-screen="home">Home</button>
+              <button type="button" class="tab-chip" role="tab" aria-selected="false" data-screen="capture">Capture</button>
+              <button type="button" class="tab-chip" role="tab" aria-selected="false" data-screen="history">History</button>
+              <button type="button" class="tab-chip" role="tab" aria-selected="false" data-screen="chart">Chart</button>
+            </div>
+          </div>
+
+          <div class="bay-stack" id="bay-stack">
+            <!-- Rear Peeking Capture Hardware Plate (separates crisply on scroll) -->
+            <div class="bay-rear-plate" id="bay-rear-plate" aria-hidden="true">
+              <div class="rear-plate-head">
+                <span>NEW ENTRIES</span>
+                <span class="text-gold">OK:3 !FIX:2</span>
+              </div>
+              <div class="rear-plate-lines">
+                <div class="wing-date"><span>11/06</span><i></i><em>11 Jun '26</em></div>
+                <div class="wing-line"><span>kopi 18 <b class="hl-gopay">gopay</b></span><em>ok</em></div>
+                <div class="wing-line"><span>+ gaji 5jt <b class="hl-bca">bca</b></span><em>ok</em></div>
+                <div class="wing-line"><span><b class="hl-bca">bca</b> &gt; <b class="hl-jago">jago</b> 500</span><em>transfer</em></div>
+                <div class="wing-line is-problem"><span>nasi uduk 25 <b class="hl-cash">cash</b></span><span class="status-pick-btn-preview">pick cat ▾</span></div>
+              </div>
+            </div>
+
+            <!-- Front Interactive Coinsole Device -->
+            <div class="device-frame device-bay-front edge-brackets" id="app-specimen" aria-label="Coinsole interactive mobile app preview">
+              <!-- SCREEN: HOME -->
+              <div class="app-screen is-active" data-screen-panel="home">
+                <div class="app-scroll">
+                  <div class="app-open-header">
+                    <span class="app-brand">~$ coinsole.log</span>
+                    <button type="button" class="period-trigger" id="specimen-period-btn" aria-expanded="false">
+                      <span class="period-text">
+                        <span class="period-name">December 2026</span>
+                        <span class="period-range">25 Nov - 24 Dec</span>
+                      </span>
+                      <svg class="px-icon text-gold" width="14" height="14" aria-hidden="true"><use href="#px-chevron-down"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="allowance-hero">
+                    <div class="allowance-top">
+                      <span class="meta-label">Today's allowance</span>
+                      <span class="meta-muted">Day 13 / 30</span>
+                    </div>
+                    <div class="allowance-headline-row">
+                      <span class="allowance-amount" id="home-allowance-val" data-sensitive="true">Rp 362.111</span>
+                      <span class="allowance-unit">/ day</span>
+                      <button type="button" class="icon-toggle-btn" id="privacy-toggle-btn" aria-label="Hide balances" aria-pressed="false">
+                        <svg class="px-icon" width="20" height="20" aria-hidden="true"><use href="#px-eye" id="privacy-eye-use"/></svg>
+                      </button>
+                    </div>
+                    <p class="allowance-sub" id="home-allowance-sub" data-sensitive="true">18 days left · Rp 6.518.000 left</p>
+
+                    <div class="dither-wrap">
+                      <canvas class="bayer-bar" id="home-allowance-bar" data-fraction="0.433" data-color="#FFD65A" height="8" aria-label="Period elapsed progress"></canvas>
+                    </div>
+
+                    <div class="metrics-strip">
+                      <div class="metrics-left">
+                        <span class="metric-item"><i class="sq sq-income"></i><span>In</span><span id="home-in-val" data-sensitive="true">+12,5jt</span></span>
+                        <span class="metric-item"><i class="sq sq-expense"></i><span>Out</span><span id="home-out-val" data-sensitive="true">-4,98jt</span></span>
+                      </div>
+                      <span class="metric-item"><i class="sq sq-gold"></i><span>Saved</span><span data-sensitive="true">600k/1jt</span></span>
+                    </div>
+                  </div>
+
+                  <section class="app-card" aria-label="Accounts">
+                    <button type="button" class="card-header-btn" id="accounts-toggle-btn" aria-expanded="false">
+                      <span class="card-title">Accounts · 5</span>
+                      <span class="card-header-right">
+                        <span class="card-total" id="home-accounts-total" data-sensitive="true">Rp 19.762.000</span>
+                        <svg class="px-icon text-muted" width="14" height="14" aria-hidden="true"><use href="#px-chevron-down" id="accounts-chevron-use"/></svg>
+                      </span>
+                    </button>
+                    <div class="account-chips-row" id="accounts-collapsed">
+                      <span class="data-chip chip-bca">bca</span>
+                      <span class="data-chip chip-jago">jago</span>
+                      <span class="data-chip chip-gopay">gopay</span>
+                      <span class="data-chip chip-dana">dana</span>
+                      <span class="data-chip chip-cash">cash</span>
+                    </div>
+                    <ul class="account-rows-list" id="accounts-expanded" hidden>
+                      <li><span class="acc-name"><i class="sq" style="background:#7FB0E8"></i>BCA</span><span class="acc-bal" data-sensitive="true">Rp 8.450.000</span></li>
+                      <li><span class="acc-name"><i class="sq" style="background:#E8C068"></i>Bank Jago</span><span class="acc-bal" data-sensitive="true">Rp 5.200.000</span></li>
+                      <li><span class="acc-name"><i class="sq" style="background:#74C9D6"></i>GoPay</span><span class="acc-bal" data-sensitive="true">Rp 3.120.000</span></li>
+                      <li><span class="acc-name"><i class="sq" style="background:#7BB8F5"></i>DANA</span><span class="acc-bal" data-sensitive="true">Rp 1.842.000</span></li>
+                      <li><span class="acc-name"><i class="sq" style="background:#8FD08A"></i>Cash</span><span class="acc-bal" data-sensitive="true">Rp 1.150.000</span></li>
+                    </ul>
+                  </section>
+
+                  <section class="app-card" aria-label="Budgets">
+                    <div class="card-header-static">
+                      <span class="card-title">Budget · 3</span>
+                      <span class="card-action-muted">Edit ›</span>
+                    </div>
+                    <div class="budget-list">
+                      <div class="budget-item">
+                        <div class="budget-row">
+                          <span class="budget-name">Housing</span>
+                          <span class="budget-meta-strong" data-sensitive="true">2,37jt / 2,5jt</span>
+                        </div>
+                        <div class="budget-bar-row">
+                          <canvas class="bayer-bar has-marker" data-fraction="0.95" data-color="#D4A39A" data-marker="0.43" height="12" aria-label="Housing budget 95%"></canvas>
+                          <span class="budget-pct">95%</span>
+                        </div>
+                      </div>
+                      <div class="budget-item">
+                        <div class="budget-row">
+                          <span class="budget-name">Meal</span>
+                          <span class="budget-meta-strong" data-sensitive="true">1,12jt / 1,5jt</span>
+                        </div>
+                        <div class="budget-bar-row">
+                          <canvas class="bayer-bar has-marker" data-fraction="0.75" data-color="#E8957B" data-marker="0.43" height="12" aria-label="Meal budget 75%"></canvas>
+                          <span class="budget-pct">75%</span>
+                        </div>
+                      </div>
+                      <div class="budget-item">
+                        <div class="budget-row">
+                          <span class="budget-name">Coffee</span>
+                          <span class="budget-meta-strong" data-sensitive="true">335k / 500k</span>
+                        </div>
+                        <div class="budget-bar-row">
+                          <canvas class="bayer-bar has-marker" data-fraction="0.67" data-color="#C99E8E" data-marker="0.43" height="12" aria-label="Coffee budget 67%"></canvas>
+                          <span class="budget-pct">67%</span>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="app-card" aria-label="Recent transactions">
+                    <div class="card-header-static">
+                      <span class="card-overline">RECENT</span>
+                      <button type="button" class="link-inline-muted" data-jump-screen="history">
+                        History
+                        <svg class="px-icon" width="12" height="12" aria-hidden="true"><use href="#px-chevron-right"/></svg>
+                      </button>
+                    </div>
+                    <div class="receipt-dash" aria-hidden="true"></div>
+                    <ul class="receipt-list" id="home-recent-list"></ul>
+                  </section>
+                </div>
+              </div>
+
+              <!-- SCREEN: CAPTURE -->
+              <div class="app-screen" data-screen-panel="capture" hidden>
+                <div class="capture-mini-wrap">
+                  <div class="capture-top-bar">
+                    <button type="button" class="capture-close-btn" data-jump-screen="home" aria-label="Close capture">
+                      <svg class="px-icon" width="16" height="16" aria-hidden="true"><use href="#px-close"/></svg>
+                    </button>
+                    <div class="capture-head-meta">
+                      <span class="capture-head-title">NEW ENTRIES</span>
+                      <span class="capture-head-sub" id="mini-capture-sub">11/06 – 12/06 · 5 LINES</span>
+                    </div>
+                  </div>
+                  <div class="zone-panel zone-a">
+                    <div class="zone-bar">
+                      <span>LIVE RECEIPT PREVIEW</span>
+                      <span class="zone-net" id="mini-receipt-net">+4.957.000 net</span>
+                    </div>
+                    <div class="receipt-dash" aria-hidden="true"></div>
+                    <div class="sb-earlier-bar" id="mini-earlier-bar" hidden></div>
+                    <div class="mini-receipt-rows" id="mini-receipt-rows"></div>
+                  </div>
+                  <div class="zone-panel zone-b">
+                    <div class="zone-bar zone-bar-alt">
+                      <span>~$ INPUT</span>
+                      <span class="zone-counts">
+                        <span class="count-ok" id="mini-ok-count">OK:3</span>
+                        <span class="count-fix" id="mini-fix-count">!FIX:2</span>
+                      </span>
+                    </div>
+                    <div class="mini-buffer-rows" id="mini-buffer-rows"></div>
+                  </div>
+                  <div class="extra-keys-bar">
+                    <div class="ek-row ek-row-1">
+                      <div class="picker-pair" id="mini-picker-pair"></div>
+                      <button type="button" class="ek-save-btn" id="mini-save-btn">SAVE (3)</button>
+                    </div>
+                    <div class="ek-row ek-row-2 ek-row-9">
+                      <button type="button" class="ek-key" data-mini-token="+">+</button>
+                      <button type="button" class="ek-key" data-mini-token="-">-</button>
+                      <button type="button" class="ek-key text-gold" data-mini-token="DATE">+date</button>
+                      <button type="button" class="ek-key text-gold" data-mini-token=">">&gt;</button>
+                      <button type="button" class="ek-key" data-mini-token="adm" id="mini-adm-key">adm</button>
+                      <button type="button" class="ek-key" data-mini-token="k">k</button>
+                      <button type="button" class="ek-key" data-mini-token="jt">jt</button>
+                      <button type="button" class="ek-key" data-mini-token="TAB">TAB</button>
+                      <button type="button" class="ek-key" data-mini-token="BACKSPACE" aria-label="Backspace">⌫</button>
+                    </div>
+                  </div>
+                  <div class="chip-popover chip-popover-mini" id="mini-chip-popover" role="listbox" hidden></div>
+                </div>
+              </div>
+
+              <!-- SCREEN: HISTORY -->
+              <div class="app-screen" data-screen-panel="history" hidden>
+                <div class="app-scroll">
+                  <div class="app-open-header">
+                    <span class="app-screen-title">History</span>
+                    <div class="header-right-tools">
+                      <span class="tool-box" aria-hidden="true"><svg class="px-icon" width="14" height="14"><use href="#px-search"/></svg></span>
+                      <span class="period-name-inline">Period <svg class="px-icon text-gold" width="12" height="12" aria-hidden="true"><use href="#px-chevron-down"/></svg></span>
+                    </div>
+                  </div>
+                  <section class="app-card">
+                    <div class="card-header-static">
+                      <span class="card-overline">SPEND INTENSITY</span>
+                      <span class="meta-micro">16 weeks</span>
+                    </div>
+                    <div class="mini-heatmap" id="specimen-heatmap" aria-label="Spend intensity heatmap"></div>
+                    <div class="heatmap-legend-row">
+                      <span class="meta-micro">Avg -184k/spend day</span>
+                      <span class="legend-scale">
+                        <span class="meta-micro">low</span>
+                        <i class="hm-cell hm-0"></i><i class="hm-cell hm-1"></i><i class="hm-cell hm-2"></i><i class="hm-cell hm-3"></i><i class="hm-cell hm-4"></i>
+                        <span class="meta-micro">high</span>
+                      </span>
+                    </div>
+                  </section>
+                  <div class="range-strip">
+                    <span>25 Nov – 24 Dec</span>
+                    <span class="text-secondary">-4,98jt</span>
+                  </div>
+                  <section class="app-card">
+                    <div class="card-header-static">
+                      <span class="card-overline text-gold">YESTERDAY · 6 DEC</span>
+                      <span class="meta-muted">-477.000</span>
+                    </div>
+                    <div class="receipt-dash" aria-hidden="true"></div>
+                    <ul class="receipt-list">
+                      <li class="receipt-row">
+                        <div class="receipt-main">
+                          <span class="receipt-title"><i class="sq" style="background:#A8C98F"></i>Supermarket run</span>
+                          <span class="receipt-sub">Groceries · Cash</span>
+                        </div>
+                        <span class="receipt-amt">-180.000</span>
+                      </li>
+                      <li class="receipt-row">
+                        <div class="receipt-main">
+                          <span class="receipt-title"><i class="sq" style="background:#E8957B"></i>Ramen &amp; gyoza</span>
+                          <span class="receipt-sub">Meal · DANA</span>
+                        </div>
+                        <span class="receipt-amt">-118.000</span>
+                      </li>
+                      <li class="receipt-row">
+                        <div class="receipt-main">
+                          <span class="receipt-title"><i class="sq" style="background:#C99E8E"></i>Iced Americano</span>
+                          <span class="receipt-sub">Coffee · GoPay</span>
+                        </div>
+                        <span class="receipt-amt">-36.000</span>
+                      </li>
+                    </ul>
+                  </section>
+                </div>
+              </div>
+
+              <!-- SCREEN: CHART -->
+              <div class="app-screen" data-screen-panel="chart" hidden>
+                <div class="app-scroll">
+                  <div class="app-open-header">
+                    <span class="app-screen-title">Chart</span>
+                    <span class="period-name-inline">Year <svg class="px-icon text-gold" width="12" height="12" aria-hidden="true"><use href="#px-chevron-down"/></svg></span>
+                  </div>
+                  <div class="chart-open-hero">
+                    <div class="allowance-top">
+                      <span class="card-overline">NET CASHFLOW · 2026</span>
+                      <span class="text-income-sm">34% saved</span>
+                    </div>
+                    <div class="chart-net-num">+Rp 57.416.000</div>
+                    <div class="receipt-dash" aria-hidden="true"></div>
+                    <div class="ledger-pair"><span><i class="sq sq-income"></i>Income</span><span>+Rp 170.920.000</span></div>
+                    <div class="ledger-pair"><span><i class="sq sq-expense"></i>Expense</span><span>-Rp 113.504.000</span></div>
+                  </div>
+                  <section class="app-card">
+                    <div class="card-header-static">
+                      <span class="meta-micro"><i class="sq sq-income"></i>In &nbsp;<i class="sq sq-expense"></i>Out</span>
+                      <span class="meta-micro text-gold">Nov · +24,8jt · -14,2jt</span>
+                    </div>
+                    <svg class="mini-line-chart" viewBox="0 0 320 96" aria-label="Income versus expense trend">
+                      <line x1="28" y1="16" x2="314" y2="16" stroke="#222225" stroke-width="1"/>
+                      <line x1="28" y1="44" x2="314" y2="44" stroke="#222225" stroke-width="1"/>
+                      <line x1="28" y1="72" x2="314" y2="72" stroke="#222225" stroke-width="1"/>
+                      <rect x="242" y="10" width="22" height="68" fill="rgba(255,214,90,0.08)"/>
+                      <polyline fill="none" stroke="#2EA043" stroke-width="2" points="38,54 90,46 142,48 194,38 253,22 302,32"/>
+                      <polyline fill="none" stroke="#F06464" stroke-width="2" points="38,66 90,58 142,62 194,54 253,48 302,52"/>
+                      <rect x="250" y="19" width="6" height="6" fill="#2EA043"/>
+                      <rect x="250" y="45" width="6" height="6" fill="#F06464"/>
+                      <text x="0" y="19" fill="#968C82" font-size="8">30jt</text>
+                      <text x="0" y="47" fill="#968C82" font-size="8">15jt</text>
+                      <text x="12" y="75" fill="#968C82" font-size="8">0</text>
+                      <text x="32" y="90" fill="#968C82" font-size="8">Jul</text>
+                      <text x="84" y="90" fill="#968C82" font-size="8">Aug</text>
+                      <text x="136" y="90" fill="#968C82" font-size="8">Sep</text>
+                      <text x="188" y="90" fill="#968C82" font-size="8">Oct</text>
+                      <text x="245" y="90" fill="#FFD65A" font-size="8">Nov</text>
+                      <text x="294" y="90" fill="#968C82" font-size="8">Dec</text>
+                    </svg>
+                  </section>
+                  <section class="app-card">
+                    <div class="card-header-static">
+                      <span class="card-overline">EXPENSE BREAKDOWN</span>
+                      <span class="meta-micro text-gold">By Account</span>
+                    </div>
+                    <div class="budget-list">
+                      <div class="budget-item">
+                        <div class="budget-row"><span class="budget-name">BCA</span><span class="budget-meta">50.3%</span></div>
+                        <canvas class="bayer-bar" data-fraction="0.503" data-color="#7FB0E8" height="8"></canvas>
+                      </div>
+                      <div class="budget-item">
+                        <div class="budget-row"><span class="budget-name">GoPay</span><span class="budget-meta">19.1%</span></div>
+                        <canvas class="bayer-bar" data-fraction="0.191" data-color="#74C9D6" height="8"></canvas>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+
+              <!-- 2x2 BENTO COMMAND GRID OVERLAY -->
+              <div class="bento-grid-overlay" id="bento-grid-overlay" hidden>
+                <div class="bento-grid-inner">
+                  <button type="button" class="bento-cell is-active" data-bento-nav="home">
+                    <span class="bento-cell-head"><i class="bento-dot"></i>Home</span>
+                    <span class="bento-cell-sub" id="bento-home-stat">Rp 362k/day</span>
+                  </button>
+                  <button type="button" class="bento-cell" data-bento-nav="history">
+                    <span class="bento-cell-head"><i class="bento-dot"></i>History</span>
+                    <span class="bento-cell-sub" id="bento-history-stat">14 entries</span>
+                  </button>
+                  <button type="button" class="bento-cell" data-bento-nav="chart">
+                    <span class="bento-cell-head"><i class="bento-dot"></i>Chart</span>
+                    <span class="bento-cell-sub">34% saved</span>
+                  </button>
+                  <button type="button" class="bento-cell" data-bento-nav="capture">
+                    <span class="bento-cell-head"><i class="bento-dot"></i>New Entries</span>
+                    <span class="bento-cell-sub">3-zone editor</span>
+                  </button>
+                </div>
+                <div class="bento-footer">
+                  <a href="#architecture" class="bento-lock-link" id="bento-lock-shortcut">
+                    <svg class="px-icon text-gold" width="12" height="12" aria-hidden="true"><use href="#px-lock"/></svg>
+                    Lock app (PIN)
+                  </a>
+                  <span class="meta-micro">tap tile to switch</span>
+                </div>
+              </div>
+
+              <!-- SINGLE-BAR BOTTOM CHROME -->
+              <div class="app-command-bar" id="app-command-bar">
+                <button type="button" class="cmd-prompt-btn" id="cmd-prompt-btn" aria-label="Open new entries terminal">
+                  <span class="prompt-dollar">$</span>
+                  <span class="block-cursor" aria-hidden="true"></span>
+                  <span class="cmd-placeholder">add transaction...</span>
+                  <span class="cmd-return-key" aria-hidden="true">
+                    <svg class="px-icon" width="14" height="14"><use href="#px-return"/></svg>
+                  </span>
+                </button>
+                <button type="button" class="cmd-bento-btn" id="cmd-bento-btn" aria-label="Toggle 2x2 command grid" aria-expanded="false">
+                  <span class="bento-minimap" id="bento-minimap-icon" aria-hidden="true">
+                    <i class="bm-sq is-active" data-bm="0"></i>
+                    <i class="bm-sq" data-bm="1"></i>
+                    <i class="bm-sq" data-bm="2"></i>
+                    <i class="bm-sq" data-bm="3"></i>
+                  </span>
+                  <svg class="px-icon text-gold" id="bento-close-icon" width="18" height="18" hidden aria-hidden="true"><use href="#px-close"/></svg>
+                </button>
+              </div>
+
+              <div class="device-toast" id="device-toast" role="status" aria-live="polite" hidden></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         STICKY PINNED 3-STEP SCROLL TRACK (260vh — Scroll drives Step 01->03)
+         =================================================================== -->
+    <div class="workflow-track" id="workflow" data-reveal-section="workflow">
+      <section class="workflow-sticky">
+        <div class="container workflow-layout">
+          <!-- Left: Pinned Morphing Stage (3 states) -->
+          <div class="workflow-stage edge-brackets" aria-live="polite">
+            <!-- Step 01 visual -->
+            <div class="wf-frame is-on" data-wf-frame="0">
+              <div class="wf-frame-head">
+                <span class="sandbox-title">NEW ENTRIES · STEP 01</span>
+                <span class="meta-micro text-gold">~$ INPUT</span>
+              </div>
+              <div class="wf-buffer-card">
+                <div class="wing-date"><span>11/06</span><i></i><em>11 Jun '26</em></div>
+                <div class="wf-code-row"><span>kopi 18 <b class="hl-gopay">gopay</b></span><span class="buf-status">ok</span></div>
+                <div class="wf-code-row"><span>+ gaji 5jt <b class="hl-bca">bca</b></span><span class="buf-status">ok</span></div>
+                <div class="wf-code-row"><span><b class="hl-bca">bca</b> &gt; <b class="hl-jago">jago</b> 500 adm 2,5</span><span class="buf-status">transfer</span></div>
+                <div class="wf-code-row is-problem"><span>nasi uduk 25 <b class="hl-cash">cash</b><span class="inline-caret"></span></span><span class="status-pick-btn-preview">pick cat ▾</span></div>
+              </div>
+              <div class="wf-caption-strip">
+                <span class="meta-micro">LIVE RECEIPT PREVIEW</span>
+                <span class="text-gold">+4.954.500 net</span>
+              </div>
+            </div>
+
+            <!-- Step 02 visual -->
+            <div class="wf-frame" data-wf-frame="1">
+              <div class="wf-frame-head">
+                <span class="sandbox-title">INLINE FIX · STEP 02</span>
+                <span class="meta-micro text-expense">!FIX:1</span>
+              </div>
+              <div class="wf-buffer-card">
+                <div class="wf-code-row is-problem">
+                  <span>nasi uduk 25 <b class="hl-cash">cash</b></span>
+                  <span class="status-pick-btn-preview">pick cat ▾</span>
+                </div>
+                <p class="wf-hint">Tap category to pick · or type its name</p>
+                <div class="wf-picker-mock">
+                  <div class="picker-list-row is-selected">
+                    <i class="sq" style="background:#E8957B;width:8px;height:8px;margin:0"></i>
+                    <span class="picker-list-name" style="color:#E8957B">Meal</span>
+                    <span class="picker-suggested-tag">suggested</span>
+                  </div>
+                  <div class="picker-list-row">
+                    <i class="sq" style="background:#C99E8E;width:8px;height:8px;margin:0"></i>
+                    <span class="picker-list-name" style="color:#C99E8E">Coffee</span>
+                  </div>
+                  <div class="picker-list-row">
+                    <i class="sq" style="background:#A8C98F;width:8px;height:8px;margin:0"></i>
+                    <span class="picker-list-name" style="color:#A8C98F">Groceries</span>
+                  </div>
+                  <div class="picker-footnote">Remembered for 'nasi uduk' (-) next time</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 03 visual -->
+            <div class="wf-frame" data-wf-frame="2">
+              <div class="wf-frame-head">
+                <span class="sandbox-title">SAVED TO HOME · STEP 03</span>
+                <span class="meta-micro text-income">✓ 4 saved</span>
+              </div>
+              <div class="wf-home-card">
+                <div class="allowance-top">
+                  <span class="meta-label">Today's allowance</span>
+                  <span class="meta-muted">Day 13 / 30</span>
+                </div>
+                <div class="wf-hero-num">Rp 362.111 <span class="allowance-unit">/ day</span></div>
+                <p class="allowance-sub">18 days left · Rp 6.518.000 left after savings</p>
+                <div class="dither-wrap">
+                  <canvas class="bayer-bar" id="wf-dither-bar" data-fraction="0.433" data-color="#FFD65A" height="8"></canvas>
+                </div>
+                <div class="receipt-dash" style="margin:10px 0;"></div>
+                <div class="wf-saved-line">
+                  <span><i class="sq" style="background:#E8957B"></i>Nasi uduk · Meal · Cash</span>
+                  <span>-25.000</span>
+                </div>
+                <div class="wf-saved-line">
+                  <span><i class="sq" style="background:#C99E8E"></i>Kopi · Coffee · GoPay</span>
+                  <span>-18.000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Word-Revealed Heading + 3 Scroll-Linked Steps -->
+          <div class="workflow-copy">
+            <h2 class="section-title kinetic-title" data-i18n="workflow.title">Check every line before it touches your balance.</h2>
+            <p class="section-desc kinetic-body" data-i18n="workflow.desc">
+              Scroll to walk through a real capture session. Coinsole parses each line as you write, flags only what needs attention, and recalculates your daily allowance the instant you save.
+            </p>
+
+            <ol class="wf-steps" id="wf-steps" style="--step:0">
+              <li>
+                <button type="button" class="wf-step-btn" data-wf-step="0" aria-current="step">
+                  <span class="wf-step-num">01</span>
+                  <span class="wf-step-text">
+                    <strong data-i18n="workflow.s1Title">Write natural lines across dates</strong>
+                    <em data-i18n="workflow.s1Desc">Accounts highlight inline—no @ or # syntax to memorize.</em>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="wf-step-btn" data-wf-step="1">
+                  <span class="wf-step-num">02</span>
+                  <span class="wf-step-text">
+                    <strong data-i18n="workflow.s2Title">Assign new categories once</strong>
+                    <em data-i18n="workflow.s2Desc">Tap pick cat ▾ to fix flagged lines; Coinsole remembers the item next time.</em>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="wf-step-btn" data-wf-step="2">
+                  <span class="wf-step-num">03</span>
+                  <span class="wf-step-text">
+                    <strong data-i18n="workflow.s3Title">Save ready lines, keep the rest</strong>
+                    <em data-i18n="workflow.s3Desc">Partial save commits clean lines immediately and updates Today's allowance.</em>
+                  </span>
+                </button>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         PASSAGE 1: LIVE INTERACTIVE ENTRY PLAYGROUND (Terminal | Form)
+         =================================================================== -->
+    <section id="capture" class="page-section section-bordered" data-reveal-section="capture">
+      <div class="container">
+        <div class="section-head-row">
+          <div class="section-head">
+            <h2 class="section-title kinetic-title" data-i18n="capture.title">Type lines like a terminal—or tap through a fast form.</h2>
+            <p class="section-desc kinetic-body" data-i18n="capture.desc">
+              Choose your entry mode in Settings. Log a whole day across dates in a Termux-inspired buffer with no @ or #, or switch to the tap-based New entry sheet with a built-in dark numpad and Save &amp; add more.
+            </p>
+          </div>
+
+          <div class="entry-mode-switcher" role="group" aria-label="Entry mode preview">
+            <span class="meta-micro" data-i18n="capture.modeLabel">Entry mode</span>
+            <div class="seg-toggle">
+              <button type="button" class="seg-btn is-active" data-entry-mode="terminal" aria-pressed="true">Terminal</button>
+              <button type="button" class="seg-btn" data-entry-mode="form" aria-pressed="false">Form</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="capture-showcase" id="mode-panel-terminal">
+          <div class="syntax-column">
+            <h3 class="sub-heading" data-i18n="capture.syntaxTitle">Line grammar</h3>
+            <p class="sub-note" data-i18n="capture.syntaxNote">Click any example to insert it into the live buffer, or edit any line directly.</p>
+
+            <div class="syntax-ledger" role="list">
+              <button type="button" class="syntax-row" role="listitem" data-try-line="kopi 18 gopay">
+                <span class="syntax-line-preview">
+                  <span class="syntax-code">kopi 18 <span class="hl-gopay">gopay</span></span>
+                  <span class="buf-status">ok</span>
+                </span>
+                <span class="syntax-explain" data-i18n="capture.ex1">Recognized account highlights inline · numbers &lt; 1.000 multiply by 1.000</span>
+              </button>
+
+              <button type="button" class="syntax-row" role="listitem" data-try-line="+ gaji 5jt bca">
+                <span class="syntax-line-preview">
+                  <span class="syntax-code">+ gaji 5jt <span class="hl-bca">bca</span></span>
+                  <span class="buf-status">ok</span>
+                </span>
+                <span class="syntax-explain" data-i18n="capture.ex2">Leading + marks income · 5jt parses as +5.000.000</span>
+              </button>
+
+              <button type="button" class="syntax-row" role="listitem" data-try-line="bca > gopay 100 adm 2,5">
+                <span class="syntax-line-preview">
+                  <span class="syntax-code"><span class="hl-bca">bca</span> &gt; <span class="hl-gopay">gopay</span> 100 adm 2,5</span>
+                  <span class="buf-status">transfer</span>
+                </span>
+                <span class="syntax-explain" data-i18n="capture.ex3">Account-first transfer · optional linked Admin Fee row</span>
+              </button>
+
+              <button type="button" class="syntax-row" role="listitem" data-try-line="nasi uduk 25 cash">
+                <span class="syntax-line-preview">
+                  <span class="syntax-code">nasi uduk 25 <span class="hl-cash">cash</span></span>
+                  <span class="status-pick-btn-preview">pick cat ▾</span>
+                </span>
+                <span class="syntax-explain" data-i18n="capture.ex4">New item shows red borders &amp; pick cat button · remembered after picking once</span>
+              </button>
+
+              <button type="button" class="syntax-row" role="listitem" data-try-line="12/06">
+                <span class="syntax-line-preview syntax-date-preview">
+                  <span class="buf-date-raw">12/06</span>
+                  <span class="buf-date-rule is-gold" aria-hidden="true"></span>
+                  <span class="buf-date-parsed">12 Jun '26</span>
+                </span>
+                <span class="syntax-explain" data-i18n="capture.ex5">Date-only line starts a new date block with a gold divider</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="terminal-sandbox edge-brackets" id="main-sandbox">
+            <div class="sandbox-header">
+              <div class="sandbox-head-left">
+                <span class="sandbox-title">NEW ENTRIES</span>
+                <span class="sandbox-sub" id="sb-header-sub">11/06 – 12/06 · 5 LINES</span>
+              </div>
+              <button type="button" class="text-action-btn" id="sb-reset-btn" data-i18n="capture.reset">Reset demo</button>
+            </div>
+
+            <div class="capture-banner" id="sb-saved-banner" hidden></div>
+
+            <div class="sb-zone sb-zone-a">
+              <div class="sb-zone-bar">
+                <span>LIVE RECEIPT PREVIEW</span>
+                <span class="sb-net" id="sb-receipt-net">+4.957.000 net</span>
+              </div>
+              <div class="receipt-dash" aria-hidden="true"></div>
+              <div class="sb-earlier-bar" id="sb-earlier-bar" hidden></div>
+              <div class="sb-receipt-list" id="sb-receipt-list"></div>
+            </div>
+
+            <div class="sb-zone sb-zone-b">
+              <div class="sb-zone-bar sb-zone-bar-input">
+                <span>~$ INPUT</span>
+                <span class="zone-counts">
+                  <span class="count-ok" id="sb-ok-count">OK:3</span>
+                  <span class="count-fix" id="sb-fix-count">!FIX:2</span>
+                </span>
+              </div>
+              <div class="sb-buffer-list" id="sb-buffer-list"></div>
+            </div>
+
+            <div class="sb-extra-keys" id="sb-extra-keys">
+              <div class="ek-row ek-row-1">
+                <div class="picker-pair" id="sb-picker-pair"></div>
+                <button type="button" class="ek-save-btn" id="sb-save-btn">SAVE (3)</button>
+              </div>
+              <div class="ek-row ek-row-2 ek-row-9">
+                <button type="button" class="ek-key" data-sb-token="+">+</button>
+                <button type="button" class="ek-key" data-sb-token="-">-</button>
+                <button type="button" class="ek-key text-gold" data-sb-token="DATE">+date</button>
+                <button type="button" class="ek-key text-gold" data-sb-token=">">&gt;</button>
+                <button type="button" class="ek-key" data-sb-token="adm" id="sb-adm-key">adm</button>
+                <button type="button" class="ek-key" data-sb-token="k">k</button>
+                <button type="button" class="ek-key" data-sb-token="jt">jt</button>
+                <button type="button" class="ek-key" data-sb-token="TAB">TAB</button>
+                <button type="button" class="ek-key" data-sb-token="BACKSPACE" aria-label="Backspace">⌫</button>
+              </div>
+            </div>
+
+            <div class="chip-popover" id="chip-popover" role="listbox" hidden></div>
+          </div>
+        </div>
+
+        <!-- TAP-BASED ENTRY FORM MODE -->
+        <div class="capture-showcase" id="mode-panel-form" hidden>
+          <div class="syntax-column">
+            <h3 class="sub-heading" data-i18n="form.title">Tap-based New entry sheet</h3>
+            <p class="sub-note" data-i18n="form.note">Prefer tapping over typing? Switch Entry mode to Form in Settings—same accounts, categories, and instant Home updates.</p>
+
+            <dl class="form-highlights">
+              <div class="form-hl-row">
+                <dt data-i18n="form.h1Title">Built-in dark numpad</dt>
+                <dd data-i18n="form.h1Desc">Quick 000, k, and jt multipliers keep one-handed entry fast without leaving the sheet.</dd>
+              </div>
+              <div class="form-hl-row">
+                <dt data-i18n="form.h2Title">Last-used account memory</dt>
+                <dd data-i18n="form.h2Desc">Remembers your last account automatically and filters categories by Expense or Income.</dd>
+              </div>
+              <div class="form-hl-row">
+                <dt data-i18n="form.h3Title">Save &amp; add more</dt>
+                <dd data-i18n="form.h3Desc">Log several receipts back-to-back while keeping the sheet open and counting saved entries.</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="entry-form-sheet edge-brackets" id="entry-form-demo" aria-label="Interactive Coinsole New entry form">
+            <div class="sandbox-header">
+              <span class="sandbox-title">New entry</span>
+              <span class="meta-micro" id="ef-saved-status"></span>
+            </div>
+
+            <div class="ef-body">
+              <div class="ef-type-seg" role="group" aria-label="Transaction type">
+                <button type="button" class="ef-seg-btn is-active" data-ef-type="expense" aria-pressed="true">Expense</button>
+                <button type="button" class="ef-seg-btn" data-ef-type="income" aria-pressed="false">Income</button>
+                <button type="button" class="ef-seg-btn" data-ef-type="transfer" aria-pressed="false">Transfer</button>
+              </div>
+
+              <div class="ef-hero">
+                <div class="ef-amount-display" id="ef-amount-display">− Rp 25.000</div>
+                <input type="text" id="ef-desc-input" class="ef-desc-input" placeholder="Add description..." value="Nasi uduk" aria-label="Transaction description">
+              </div>
+
+              <div class="ef-chip-section">
+                <span class="ef-group-label" id="ef-acc-label">ACCOUNT</span>
+                <div class="ef-chips" id="ef-account-chips"></div>
+              </div>
+
+              <div class="ef-chip-section" id="ef-to-section" hidden>
+                <span class="ef-group-label">TO</span>
+                <div class="ef-chips" id="ef-to-chips"></div>
+              </div>
+
+              <div class="ef-chip-section" id="ef-cat-section">
+                <span class="ef-group-label">CATEGORY</span>
+                <div class="ef-chips" id="ef-category-chips"></div>
+              </div>
+
+              <div class="ef-numpad" id="ef-numpad" role="group" aria-label="Amount numpad">
+                <div class="ef-np-top">
+                  <button type="button" class="ef-np-key" data-np="000">000</button>
+                  <button type="button" class="ef-np-key text-gold" data-np="k">k</button>
+                  <button type="button" class="ef-np-key text-gold" data-np="jt">jt</button>
+                  <button type="button" class="ef-np-key ef-np-clear" data-np="clear">Clear</button>
+                </div>
+                <div class="ef-np-grid">
+                  <button type="button" class="ef-np-key" data-np="1">1</button>
+                  <button type="button" class="ef-np-key" data-np="2">2</button>
+                  <button type="button" class="ef-np-key" data-np="3">3</button>
+                  <button type="button" class="ef-np-key" data-np="4">4</button>
+                  <button type="button" class="ef-np-key" data-np="5">5</button>
+                  <button type="button" class="ef-np-key" data-np="6">6</button>
+                  <button type="button" class="ef-np-key" data-np="7">7</button>
+                  <button type="button" class="ef-np-key" data-np="8">8</button>
+                  <button type="button" class="ef-np-key" data-np="9">9</button>
+                  <button type="button" class="ef-np-key text-muted" data-np="00">00</button>
+                  <button type="button" class="ef-np-key" data-np="0">0</button>
+                  <button type="button" class="ef-np-key" data-np="back" aria-label="Backspace">
+                    <svg class="px-icon" width="16" height="16" aria-hidden="true"><use href="#px-backspace"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="ef-dock">
+              <button type="button" class="btn btn-secondary ef-dock-btn" id="ef-save-more-btn">Save &amp; add more</button>
+              <button type="button" class="btn btn-primary ef-dock-btn" id="ef-save-btn">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PASSAGE 2: INTERACTIVE DAILY ALLOWANCE ENGINE
+         =================================================================== -->
+    <section id="allowance" class="page-section section-bordered" data-reveal-section="allowance">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title kinetic-title" data-i18n="allowance.title">Built around your salary period, not the calendar.</h2>
+          <p class="section-desc kinetic-body" data-i18n="allowance.desc">
+            Your savings target is set aside on day one. Every expense shrinks the pool for the remaining days; moving extra into a savings account protects that surplus automatically.
+          </p>
+        </div>
+
+        <div class="allowance-sim-grid">
+          <div class="sim-output">
+            <div class="allowance-top">
+              <span class="meta-label" data-i18n="allowance.todayLabel">Today's allowance</span>
+              <span class="meta-muted" id="sim-day-badge">Day 13 / 30</span>
+            </div>
+            <div class="sim-big-number">
+              <span id="sim-daily-val">Rp 362.111</span>
+              <span class="sim-unit">/ day</span>
+            </div>
+            <p class="sim-subline" id="sim-subline">18 days left · Rp 6.518.000 remaining spendable</p>
+
+            <div class="dither-wrap dither-wrap-lg">
+              <canvas class="bayer-bar" id="sim-dither-bar" data-fraction="0.56" data-color="#FFD65A" height="8" aria-label="Spendable pool remaining"></canvas>
+            </div>
+
+            <div class="metrics-strip metrics-strip-lg">
+              <div class="metrics-left">
+                <span class="metric-item"><i class="sq sq-income"></i><span>In</span><span id="sim-in-label">+12,5jt</span></span>
+                <span class="metric-item"><i class="sq sq-expense"></i><span>Out</span><span id="sim-out-label">-4,98jt</span></span>
+              </div>
+              <span class="metric-item"><i class="sq sq-gold"></i><span>Saved</span><span id="sim-saved-label">1,0jt target</span></span>
+            </div>
+
+            <div class="receipt-dash" aria-hidden="true"></div>
+
+            <div class="formula-box">
+              <code class="formula-line">allowance = (period_money − savings_reserved − expenses) ÷ days_left</code>
+              <p class="formula-live" id="sim-formula-eval">(12.500.000 − 1.000.000 − 4.982.000) ÷ 18 = 362.111 / day</p>
+            </div>
+          </div>
+
+          <div class="sim-controls edge-brackets">
+            <div class="control-group">
+              <div class="control-head">
+                <label for="rng-salary" data-i18n="allowance.ctrlSalary">Period salary / income</label>
+                <output for="rng-salary" id="out-salary">Rp 12.500.000</output>
+              </div>
+              <input type="range" id="rng-salary" min="3000000" max="30000000" step="500000" value="12500000">
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="rng-savings" data-i18n="allowance.ctrlSavings">Savings target (set aside day 1)</label>
+                <output for="rng-savings" id="out-savings">Rp 1.000.000</output>
+              </div>
+              <input type="range" id="rng-savings" min="0" max="10000000" step="250000" value="1000000">
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="rng-spent" data-i18n="allowance.ctrlSpent">Spent so far this period</label>
+                <output for="rng-spent" id="out-spent">Rp 4.982.000</output>
+              </div>
+              <input type="range" id="rng-spent" min="0" max="20000000" step="1000" value="4982000">
+            </div>
+
+            <div class="control-group">
+              <div class="control-head">
+                <label for="rng-day" data-i18n="allowance.ctrlDay">Current day in 30-day period</label>
+                <output for="rng-day" id="out-day">Day 13 (18 left)</output>
+              </div>
+              <input type="range" id="rng-day" min="1" max="30" step="1" value="13">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PASSAGE 3: SPEND PATTERNS (16-WEEK HEATMAP + BAYER BREAKDOWN)
+         =================================================================== -->
+    <section id="patterns" class="page-section section-bordered" data-reveal-section="patterns">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title kinetic-title" data-i18n="patterns.title">See spending intensity without guilt.</h2>
+          <p class="section-desc kinetic-body" data-i18n="patterns.desc">
+            A 16-week daily heatmap surfaces weekly spikes alongside calm Bayer-dithered breakdowns by account and category—so grocery runs look like patterns, not failures.
+          </p>
+        </div>
+
+        <div class="patterns-grid">
+          <div class="surface-panel edge-brackets">
+            <div class="panel-top-row">
+              <span class="card-overline">SPEND INTENSITY</span>
+              <span class="meta-micro">16 weeks</span>
+            </div>
+
+            <div class="heatmap-shell">
+              <div class="heatmap-days" aria-hidden="true">
+                <span>M</span><span></span><span>W</span><span></span><span>F</span><span></span><span>S</span>
+              </div>
+              <div class="heatmap-grid-full" id="main-heatmap" role="grid" aria-label="16-week daily spend intensity"></div>
+            </div>
+
+            <div class="heatmap-legend-row">
+              <span class="meta-micro" data-i18n="patterns.tapHint">Click any day square to inspect</span>
+              <span class="legend-scale">
+                <span class="meta-micro">low</span>
+                <i class="hm-cell hm-0"></i><i class="hm-cell hm-1"></i><i class="hm-cell hm-2"></i><i class="hm-cell hm-3"></i><i class="hm-cell hm-4"></i>
+                <span class="meta-micro">high</span>
+              </span>
+            </div>
+
+            <div class="receipt-dash" aria-hidden="true"></div>
+
+            <div class="day-inspector" id="day-inspector" aria-live="polite">
+              <div class="day-inspector-head">
+                <span class="text-gold" id="insp-date">SUN, 6 DEC 2026</span>
+                <span class="text-secondary" id="insp-summary">4 tx · -477k · 1.3× avg</span>
+              </div>
+              <ul class="receipt-list" id="insp-tx-list"></ul>
+            </div>
+          </div>
+
+          <div class="surface-panel edge-brackets">
+            <div class="panel-top-row">
+              <span class="card-overline">EXPENSE BREAKDOWN</span>
+              <div class="seg-toggle" role="group" aria-label="Breakdown mode">
+                <button type="button" class="seg-btn is-active" data-breakdown="account" aria-pressed="true">Account</button>
+                <button type="button" class="seg-btn" data-breakdown="category" aria-pressed="false">Category</button>
+              </div>
+            </div>
+
+            <div class="breakdown-hero-strip">
+              <div>
+                <span class="meta-micro">NET CASHFLOW · 2026</span>
+                <div class="breakdown-net">+Rp 57.416.000</div>
+              </div>
+              <span class="badge-income">34% saved</span>
+            </div>
+
+            <div class="receipt-dash" aria-hidden="true"></div>
+
+            <div class="breakdown-bars" id="breakdown-bars"></div>
+
+            <div class="receipt-dash" aria-hidden="true"></div>
+
+            <div class="ledger-pair-wrap">
+              <div class="ledger-pair"><span><i class="sq sq-income"></i>Income</span><span>+Rp 170.920.000</span></div>
+              <div class="ledger-pair"><span><i class="sq sq-expense"></i>Expense</span><span>-Rp 113.504.000</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PASSAGE 4: HORIZONTAL SWIPEABLE FEATURE RAIL (with < > arrows)
+         =================================================================== -->
+    <section id="features" class="page-section section-bordered" data-reveal-section="features">
+      <div class="container">
+        <div class="section-head-row">
+          <div class="section-head">
+            <h2 class="section-title kinetic-title" data-i18n="rail.title">Every detail built for real daily ledgers.</h2>
+            <p class="section-desc kinetic-body" data-i18n="rail.desc">
+              Accounts, transfers with admin fees, pace-tracked budgets, safe archiving, and optional Drive backup—quietly engineered in Flutter and Drift SQLite.
+            </p>
+          </div>
+          <div class="rail-arrows">
+            <button type="button" class="rail-arrow-btn" id="rail-prev" aria-label="Previous feature" disabled>
+              <svg class="px-icon" width="16" height="16" aria-hidden="true"><use href="#px-chevron-left"/></svg>
+            </button>
+            <button type="button" class="rail-arrow-btn" id="rail-next" aria-label="Next feature">
+              <svg class="px-icon" width="16" height="16" aria-hidden="true"><use href="#px-chevron-right"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="feature-rail" id="feature-rail" tabindex="0" aria-label="Coinsole feature highlights">
+          <article class="rail-card edge-brackets">
+            <div class="rail-art">
+              <div class="rail-mini-head"><span>Meal · 75%</span><span class="text-gold">Day 13</span></div>
+              <canvas class="bayer-bar has-marker" data-fraction="0.75" data-color="#E8957B" data-marker="0.43" height="12"></canvas>
+              <div class="rail-mini-sub">White tick marks today’s pace</div>
+            </div>
+            <h3 data-i18n="rail.c1Title">Budgets with pace ticks</h3>
+            <p data-i18n="rail.c1Desc">Set optional limits per category with daily or weekly pace markers. New periods carry over your previous budgets automatically.</p>
+          </article>
+
+          <article class="rail-card edge-brackets">
+            <div class="rail-art">
+              <div class="rail-transfer-line"><b class="hl-bca">bca</b> <span class="text-gold">→</span> <b class="hl-gopay">gopay</b> <span>100.000</span></div>
+              <div class="rail-mini-sub">+ Admin Fee -2.500 (linked expense)</div>
+            </div>
+            <h3 data-i18n="rail.c2Title">Transfers + linked admin fee</h3>
+            <p data-i18n="rail.c2Desc">Move money between accounts without inflating income or expenses. Transfer fees are recorded as a linked expense row automatically.</p>
+          </article>
+
+          <article class="rail-card edge-brackets">
+            <div class="rail-art">
+              <div class="rail-mini-head"><span class="text-secondary">BCA · Adjust</span><span class="text-gold">+12.500</span></div>
+              <div class="rail-mini-sub">Reconcile real balance in one step</div>
+            </div>
+            <h3 data-i18n="rail.c3Title">Adjust balance anytime</h3>
+            <p data-i18n="rail.c3Desc">Enter the real balance shown in your bank app—Coinsole records only the difference as an adjustment outside income and expense charts.</p>
+          </article>
+
+          <article class="rail-card edge-brackets">
+            <div class="rail-art">
+              <div class="rail-mini-head"><span>Old Wallet</span><span class="text-gold">Restore</span></div>
+              <div class="rail-mini-sub">ARCHIVED · history preserved</div>
+            </div>
+            <h3 data-i18n="rail.c4Title">Archive, never break history</h3>
+            <p data-i18n="rail.c4Desc">Accounts and categories still referenced by past transactions are archived instead of deleted, and can be restored whenever needed.</p>
+          </article>
+
+          <article class="rail-card edge-brackets">
+            <div class="rail-art">
+              <div class="rail-mini-head"><span class="text-income">Synced · 2m</span><span>drive.file</span></div>
+              <div class="rail-mini-sub">Restore guard holds auto-backup</div>
+            </div>
+            <h3 data-i18n="rail.c5Title">Protected Google Sheets backup</h3>
+            <p data-i18n="rail.c5Desc">Optional debounced backup to one spreadsheet in your own Drive. New installs ask before overwriting an existing cloud copy.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PASSAGE 5: OFFLINE-FIRST ARCHITECTURE & CALM-PIXEL PIN LOCK
+         =================================================================== -->
+    <section id="architecture" class="page-section section-bordered" data-reveal-section="architecture">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title kinetic-title" data-i18n="arch.title">Your ledger stays on your phone.</h2>
+          <p class="section-desc kinetic-body" data-i18n="arch.desc">
+            No account creation, no analytics SDK, no developer server holding your finances. Backup to your own Google Sheets only if you choose to.
+          </p>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-ledger">
+            <div class="arch-row">
+              <div class="arch-key">
+                <svg class="px-icon text-gold" width="18" height="18" aria-hidden="true"><use href="#px-check"/></svg>
+                <span data-i18n="arch.r1Title">On-device SQLite</span>
+              </div>
+              <p class="arch-val" data-i18n="arch.r1Desc">
+                Every summary, daily allowance, budget pace, and chart runs locally via Drift SQLite. Airplane mode is a first-class state.
+              </p>
+            </div>
+
+            <div class="arch-row">
+              <div class="arch-key">
+                <svg class="px-icon text-income" width="18" height="18" aria-hidden="true"><use href="#px-cloud-done"/></svg>
+                <span data-i18n="arch.r2Title">Optional Google Sheets backup</span>
+              </div>
+              <p class="arch-val" data-i18n="arch.r2Desc">
+                Uses only the narrow <code>drive.file</code> scope to write one spreadsheet (“Coinsole Backup”) in your own Drive. Includes a restore-decision guard so an empty install never overwrites an existing backup.
+              </p>
+            </div>
+
+            <div class="arch-row">
+              <div class="arch-key">
+                <svg class="px-icon text-gold" width="18" height="18" aria-hidden="true"><use href="#px-lock"/></svg>
+                <span data-i18n="arch.r3Title">Salted SHA-256 PIN lock</span>
+              </div>
+              <p class="arch-val" data-i18n="arch.r3Desc">
+                Your 4-digit PIN is salted with a cryptographic random salt, hashed with SHA-256, and kept in secure device storage. Six wrong tries trigger a 30-second cooldown; Forgot PIN requires typing <code>DELETE</code> to wipe local data safely.
+              </p>
+            </div>
+
+            <div class="arch-row">
+              <div class="arch-key">
+                <svg class="px-icon text-muted" width="18" height="18" aria-hidden="true"><use href="#px-eye-closed"/></svg>
+                <span data-i18n="arch.r4Title">Ready on first launch</span>
+              </div>
+              <p class="arch-val" data-i18n="arch.r4Desc">
+                Starts with seeded accounts, default categories, and your current period out of the box—with non-destructive archiving for categories or accounts still in use. Zero ads or analytics. Read the full <a href="./privacy.html" class="inline-link">Privacy Policy</a>.
+              </p>
+            </div>
+          </div>
+
+          <div class="pin-specimen edge-brackets" aria-label="Interactive Coinsole PIN lock preview">
+            <div class="pin-head">
+              <svg width="56" height="30" aria-hidden="true"><use href="#px-brand"/></svg>
+              <div class="pin-brand-name">Coinsole</div>
+              <p class="pin-prompt" id="pin-prompt-text">Enter 4-digit PIN <span class="text-muted">(demo: 2026)</span></p>
+            </div>
+
+            <div class="pin-slots" id="pin-slots" aria-label="PIN progress">
+              <span class="pin-slot is-active" data-slot="0"><i class="pin-cursor"></i></span>
+              <span class="pin-slot" data-slot="1"><i class="pin-dash"></i></span>
+              <span class="pin-slot" data-slot="2"><i class="pin-dash"></i></span>
+              <span class="pin-slot" data-slot="3"><i class="pin-dash"></i></span>
+            </div>
+
+            <div class="pin-cooldown-wrap" id="pin-cooldown-wrap" hidden>
+              <canvas class="bayer-bar" id="pin-cooldown-bar" data-fraction="1" data-color="#F06464" height="8"></canvas>
+            </div>
+
+            <div class="pin-status-row">
+              <button type="button" class="pin-forgot-btn" id="pin-reset-demo-btn" hidden>Reset demo lock</button>
+            </div>
+
+            <div class="pin-keypad" id="pin-keypad" role="group" aria-label="PIN keypad">
+              <button type="button" class="pin-key" data-digit="1">1</button>
+              <button type="button" class="pin-key" data-digit="2">2</button>
+              <button type="button" class="pin-key" data-digit="3">3</button>
+              <button type="button" class="pin-key" data-digit="4">4</button>
+              <button type="button" class="pin-key" data-digit="5">5</button>
+              <button type="button" class="pin-key" data-digit="6">6</button>
+              <button type="button" class="pin-key" data-digit="7">7</button>
+              <button type="button" class="pin-key" data-digit="8">8</button>
+              <button type="button" class="pin-key" data-digit="9">9</button>
+              <span class="pin-key-spacer" aria-hidden="true"></span>
+              <button type="button" class="pin-key" data-digit="0">0</button>
+              <button type="button" class="pin-key pin-key-back" id="pin-backspace" aria-label="Backspace">
+                <svg class="px-icon" width="20" height="20" aria-hidden="true"><use href="#px-backspace"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PASSAGE 6: EXCLUSIVE ACCORDION FAQ (<details name="faq">)
+         =================================================================== -->
+    <section id="faq" class="page-section section-bordered" data-reveal-section="faq">
+      <div class="container faq-layout">
+        <div class="faq-head">
+          <h2 class="section-title kinetic-title" data-i18n="faq.title">Things people ask.</h2>
+          <p class="section-desc kinetic-body" data-i18n="faq.desc">Straight answers about offline storage, entry modes, and backup scope.</p>
+        </div>
+
+        <div class="faq-list">
+          <details name="faq" open>
+            <summary data-i18n="faq.q1">Do I have to type transactions in terminal mode?</summary>
+            <p data-i18n="faq.a1">No. You can switch between Terminal (multi-line quick capture) and Form (tap-based sheet with a built-in dark numpad) anytime in Settings.</p>
+          </details>
+          <details name="faq">
+            <summary data-i18n="faq.q2">Does Coinsole work completely offline without an account?</summary>
+            <p data-i18n="faq.a2">Yes. Every screen, budget pace, heatmap, and chart is computed locally from an on-device Drift SQLite database. There is no sign-up and no Coinsole server.</p>
+          </details>
+          <details name="faq">
+            <summary data-i18n="faq.q3">How is Today’s allowance calculated?</summary>
+            <p data-i18n="faq.a3">Coinsole takes the larger of your period Salary Amount and recorded income, subtracts your savings target (plus extra savings moved in) and expenses, and divides by the days remaining in your salary period.</p>
+          </details>
+          <details name="faq">
+            <summary data-i18n="faq.q4">What can Google Sheets backup see in my Google Drive?</summary>
+            <p data-i18n="faq.a4">Coinsole only requests the non-sensitive drive.file scope—it can access only the single “Coinsole Backup” spreadsheet it creates in your own Drive, never any other file.</p>
+          </details>
+          <details name="faq">
+            <summary data-i18n="faq.q5">What happens if I forget my 4-digit PIN?</summary>
+            <p data-i18n="faq.a5">Because there is no remote server holding your identity, Forgot PIN appears after six wrong attempts and performs a confirmed local wipe (requiring you to type DELETE). Any prior Google Sheets backup in your Drive remains intact for restore.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- REAL CLOSE -->
+    <section class="close-section section-bordered" data-reveal-section="close">
+      <div class="container close-inner">
+        <div class="close-mark-block">
+          <svg width="63" height="33" aria-hidden="true"><use href="#px-brand"/></svg>
+          <h2 class="close-title kinetic-title" data-i18n="close.title">Calm personal finance for Android and iOS.</h2>
+          <p class="close-desc kinetic-body" data-i18n="close.desc">
+            Built with Flutter and Drift SQLite. Offline from the first launch, with your daily number always one glance away.
+          </p>
+        </div>
+
+        <div class="close-actions">
+          <a href="#capture" class="btn btn-primary" data-i18n="close.cta1">Try the terminal above</a>
+          <a href="./privacy.html" class="btn btn-secondary" data-i18n="close.cta2">Read Privacy Policy</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span class="footer-brand">~$ coinsole · © 2026</span>
+      <div class="footer-links">
+        <a href="./privacy.html" data-i18n="footer.privacy">Privacy Policy</a>
+        <a href="mailto:hello@coinsole.app" data-i18n="footer.contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
 </body>
 </html>
